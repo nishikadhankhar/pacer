@@ -1,6 +1,6 @@
 # Pacer — AI Deadline Co-Pilot
 
-**Problem Statement 1: AI-powered productivity companion** — Bharatiya Antariksh Hackathon-style solo build, powered end-to-end by the **Gemini API** via **Google AI Studio**.
+**Problem Statement 1: AI-powered productivity companion** — the last minute life saver **Gemini API** via **Google AI Studio**.
 
 Pacer skips passive reminders. You tell it what's on your plate in plain language, and it parses, prioritizes, and proactively nudges you toward the next concrete action — instead of just telling you what's due.
 
