@@ -1,0 +1,45 @@
+{
+  "entities": {
+    "Task": {
+      "title": "Task",
+      "description": "A productivity task parsed and ranked by Gemini",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique task ID" },
+        "title": { "type": "string", "description": "Task title" },
+        "deadline": { "type": "string", "format": "date-time", "description": "ISO 8601 resolved deadline" },
+        "category": { "type": "string", "description": "Task category like Work, Personal, etc." },
+        "estimatedMinutes": { "type": "number", "description": "Estimated duration in minutes" },
+        "userId": { "type": "string", "description": "UID of the task owner" },
+        "status": { "type": "string", "enum": ["pending", "done"], "description": "Current status of the task" },
+        "priority": { "type": "string", "enum": ["high", "medium", "low"], "description": "Calculated priority level" },
+        "rank": { "type": "number", "description": "Re-ranked order index" },
+        "reason": { "type": "string", "description": "Gemini reasoning for the task ranking" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Task creation time" },
+        "completedAt": { "type": "string", "format": "date-time", "description": "Task completion time" }
+      },
+      "required": ["id", "title", "deadline", "category", "estimatedMinutes", "userId", "status", "priority", "rank", "reason", "createdAt"]
+    },
+    "UserState": {
+      "title": "UserState",
+      "description": "User specific state including the active nudge",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "UID of the user" },
+        "latestNudge": { "type": "string", "description": "AI-generated proactive nudge" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last nudge generation time" }
+      },
+      "required": ["userId", "latestNudge", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": "Task",
+      "description": "User-specific task documents"
+    },
+    "/users/{userId}/state/current": {
+      "schema": "UserState",
+      "description": "User-specific single state document"
+    }
+  }
+}

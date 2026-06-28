@@ -1,0 +1,84 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTask(data) {
+      return data.keys().hasAll(['id', 'title', 'deadline', 'category', 'estimatedMinutes', 'userId', 'status', 'priority', 'rank', 'reason', 'createdAt'])
+        && (data.keys().size() == 11 || (data.keys().size() == 12 && data.keys().hasAll(['completedAt']) && (data.completedAt == null || data.completedAt is string)))
+        && data.id is string && data.id.size() <= 128
+        && data.title is string && data.title.size() <= 300
+        && data.deadline is string && data.deadline.size() <= 100
+        && data.category is string && data.category.size() <= 100
+        && data.estimatedMinutes is number && data.estimatedMinutes >= 0
+        && data.userId is string && data.userId == request.auth.uid
+        && data.status is string && (data.status == 'pending' || data.status == 'done')
+        && data.priority is string && (data.priority == 'high' || data.priority == 'medium' || data.priority == 'low')
+        && data.rank is number
+        && data.reason is string && data.reason.size() <= 1000;
+    }
+
+    function isValidUserState(data) {
+      return data.keys().hasAll(['userId', 'latestNudge', 'updatedAt'])
+        && data.keys().size() == 3
+        && data.userId is string && data.userId == request.auth.uid
+        && data.latestNudge is string && data.latestNudge.size() <= 5000;
+    }
+
+    // Match patterns
+    match /users/{userId} {
+      // Allow read/write to the user's specific collection paths
+      
+      match /tasks/{taskId} {
+        allow read, list: if isSignedIn() && userId == request.auth.uid;
+        allow create: if isSignedIn() 
+          && userId == request.auth.uid 
+          && isValidId(taskId) 
+          && isValidTask(incoming())
+          && incoming().createdAt == request.time;
+        allow update: if isSignedIn() 
+          && userId == request.auth.uid 
+          && isValidId(taskId) 
+          && isValidTask(incoming())
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt;
+        allow delete: if isSignedIn() && userId == request.auth.uid && isValidId(taskId);
+      }
+
+      match /state/current {
+        allow read, get: if isSignedIn() && userId == request.auth.uid;
+        allow create: if isSignedIn()
+          && userId == request.auth.uid
+          && isValidUserState(incoming())
+          && incoming().updatedAt == request.time;
+        allow update: if isSignedIn()
+          && userId == request.auth.uid
+          && isValidUserState(incoming())
+          && incoming().userId == existing().userId
+          && incoming().updatedAt == request.time;
+        allow delete: if isSignedIn() && userId == request.auth.uid;
+      }
+    }
+  }
+}

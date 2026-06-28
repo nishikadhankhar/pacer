@@ -1,0 +1,6 @@
+{
+  "name": "Pacer",
+  "description": "An AI-powered productivity system with a dynamic 7-day Runway and intelligent task re-ranking.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
